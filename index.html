@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#1c2c6b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kofree">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-180.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Kofree - Finanças Pessoais</title>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <span class="hero-logo"><img src="logo-mark.png" alt="Kofree" width="207" height="300"></span>
+        <div class="hero-nav">
+          <button id="prev" class="icon-btn" aria-label="Mês anterior">&lsaquo;</button>
+          <h1 id="monthTitle">—</h1>
+          <button id="next" class="icon-btn" aria-label="Próximo mês">&rsaquo;</button>
+        </div>
+      </div>
+      <div id="heroBal" class="hero-bal">
+        <span class="hero-label">Saldo disponível</span>
+        <strong id="heroBalVal">R$ 0,00</strong>
+        <div class="hero-meta">
+          <span id="heroStatus" class="chip"></span>
+          <span id="heroDelta" class="hero-delta"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button id="tabMonth" class="tab active" role="tab">Mês</button>
+    <button id="tabYear" class="tab" role="tab">Ano</button>
+    <button id="tabBackup" class="tab" role="tab">Backup</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- Visão do mês -->
+    <section id="viewMonth">
+      <div class="summary">
+        <div class="stat">
+          <span class="stat-ic in"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
+          <span class="stat-l">Entradas</span>
+          <strong id="sumIn" class="pos">R$ 0,00</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-ic out"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 7 9 13 13 9 21 17"/><polyline points="15 17 21 17 21 11"/></svg></span>
+          <span class="stat-l">Saídas</span>
+          <strong id="sumOut" class="neg">R$ 0,00</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-ic bal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h12v4"/><rect x="3" y="9" width="18" height="11" rx="2"/><circle cx="16.5" cy="14.5" r="1"/></svg></span>
+          <span class="stat-l">Saldo</span>
+          <strong id="sumBal">R$ 0,00</strong>
+        </div>
+      </div>
+      <p class="muted small" id="sumPending"></p>
+
+      <div class="block">
+        <div class="block-head">
+          <h2>Entradas x Saídas · últimos 6 meses</h2>
+          <span class="legend"><i class="dot in"></i>Entradas <i class="dot out"></i>Saídas</span>
+        </div>
+        <div id="chart" class="chart" role="img" aria-label="Gráfico de entradas e saídas dos últimos 6 meses"></div>
+      </div>
+
+      <div id="reminders" class="reminders" role="status" hidden></div>
+
+      <div class="cols">
+        <div class="block">
+          <div class="block-head">
+            <h2>Salário / Entradas</h2>
+            <button class="btn small" data-add="in">+ Entrada</button>
+          </div>
+          <ul id="listIn" class="list"></ul>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h2>Saídas</h2>
+            <button class="btn small" data-add="out">+ Saída</button>
+          </div>
+          <ul id="listOut" class="list"></ul>
+          <button id="copyPrev" class="btn ghost">Copiar fixas do mês anterior</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visão do ano -->
+    <section id="viewYear" hidden>
+      <table class="year">
+        <thead><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr></thead>
+        <tbody id="yearBody"></tbody>
+        <tfoot id="yearFoot"></tfoot>
+      </table>
+      <p class="muted small">Toque em um mês para abri-lo.</p>
+    </section>
+
+    <!-- Backup -->
+    <section id="viewBackup" hidden>
+      <div class="block">
+        <h2>Avisos de contas a pagar</h2>
+        <p class="muted">As contas vencidas ou que vencem em até 3 dias aparecem na aba Mês, em "Contas pendentes". Você também pode receber um aviso do navegador ao abrir o app.</p>
+        <button id="notifyBtn" class="btn">Ativar avisos</button>
+        <p id="notifyMsg" class="muted small" role="status"></p>
+      </div>
+
+      <div class="block">
+        <h2>Backup dos dados</h2>
+        <p class="muted">Seus dados ficam salvos somente neste aparelho. Exporte um arquivo de tempos em tempos e guarde em um local seguro (nuvem, e-mail, computador).</p>
+        <button id="export" class="btn">Exportar backup</button>
+        <label class="btn ghost file-label">Importar backup
+          <input id="import" type="file" accept="application/json,.json">
+        </label>
+        <p id="backupMsg" class="muted small" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <form id="form" method="dialog" autocomplete="off">
+      <h2 id="dlgTitle">Lançamento</h2>
+      <label>Descrição
+        <input id="fDesc" type="text" maxlength="80" required>
+      </label>
+      <label>Valor (R$)
+        <input id="fAmount" type="text" inputmode="decimal" placeholder="0,00" required>
+      </label>
+      <label>Data
+        <input id="fDate" type="date" required>
+      </label>
+      <label id="rowCat">Categoria
+        <select id="fCat"></select>
+      </label>
+      <div class="inst-row" id="rowInst">
+        <label>Parcela atual
+          <input id="fInstCur" type="text" inputmode="numeric" maxlength="3" placeholder="1">
+        </label>
+        <label>Total de parcelas
+          <input id="fInstTotal" type="text" inputmode="numeric" maxlength="3" placeholder="Deixe vazio se não parcelada">
+        </label>
+      </div>
+      <label class="check" id="rowPaid"><input id="fPaid" type="checkbox"> Já paguei</label>
+      <label class="check" id="rowFixed"><input id="fFixed" type="checkbox"> Conta fixa (repete todo mês)</label>
+      <p id="fError" class="neg small" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="btnDelete" class="btn danger">Excluir</button>
+        <button type="button" id="btnCancel" class="btn ghost">Cancelar</button>
+        <button type="submit" id="btnSave" class="btn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
