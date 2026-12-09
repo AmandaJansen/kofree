@@ -1,4 +1,4 @@
-var CACHE = 'financas-v6';
+var CACHE = 'financas-v7';
 var FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'logo-mark.png', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

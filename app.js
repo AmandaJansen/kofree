@@ -139,6 +139,57 @@
     return 'vence em ' + diff + ' dias (' + date.slice(8, 10) + '/' + date.slice(5, 7) + ')';
   }
 
+  // Pop-up de aviso: aparece uma vez a cada abertura do app; as contas continuam no quadro "Contas pendentes"
+  function showDuePopup() {
+    var dlg = $('dlgDue');
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    var list = dueList();
+    if (!list.length) return;
+    try {
+      if (sessionStorage.getItem('financas.dueShown') === '1') return;
+      sessionStorage.setItem('financas.dueShown', '1');
+    } catch (e) { /* sem sessionStorage: mostra mesmo assim */ }
+
+    var late = list.filter(function (it) { return it.diff < 0; }).length;
+    $('dueTitle').textContent = '⚠️ ' + (list.length === 1 ? '1 conta para pagar' : list.length + ' contas para pagar');
+    $('dueIntro').textContent = late
+      ? (late === 1 ? '1 conta já venceu.' : late + ' contas já venceram.') + ' Veja abaixo o que precisa de atenção.'
+      : 'Estas contas estão prestes a vencer.';
+
+    var box = $('dueList');
+    box.textContent = '';
+    list.forEach(function (it) {
+      var e = it.entry;
+      var row = document.createElement('div');
+      row.className = 'remind-item' + (it.diff < 0 ? ' late' : '');
+
+      var ic = document.createElement('span');
+      ic.className = 'item-ic';
+      ic.textContent = CATEGORY_ICONS[e.category] || CATEGORY_ICONS.Outros;
+
+      var txt = document.createElement('div');
+      txt.className = 'item-main';
+      var d = document.createElement('div');
+      d.className = 'item-desc';
+      d.textContent = e.desc;
+      var m = document.createElement('div');
+      m.className = 'item-meta';
+      m.textContent = dueText(it.diff, e.date);
+      txt.appendChild(d);
+      txt.appendChild(m);
+
+      var val = document.createElement('div');
+      val.className = 'item-val neg';
+      val.textContent = money(e.amount);
+
+      row.appendChild(ic);
+      row.appendChild(txt);
+      row.appendChild(val);
+      box.appendChild(row);
+    });
+    dlg.showModal();
+  }
+
   function renderReminders() {
     var box = $('reminders');
     var list = dueList();
@@ -671,6 +722,7 @@
       ev.target.value = maskAmount(ev.target.value);
     });
     $('btnCancel').addEventListener('click', function () { $('dlg').close(); });
+    $('dueOk').addEventListener('click', function () { $('dlgDue').close(); });
     $('btnDelete').addEventListener('click', onDelete);
     $('copyPrev').addEventListener('click', copyFixed);
     $('export').addEventListener('click', exportBackup);
@@ -680,6 +732,7 @@
     renderMonth();
     updateNotifyStatus();
     notifyDue();
+    showDuePopup();
 
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     if ('serviceWorker' in navigator) {

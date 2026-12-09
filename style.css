@@ -204,6 +204,14 @@ dialog label.check { display: flex; align-items: center; gap: 8px; color: var(--
 .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .actions .btn { margin-top: 0; }
 
+/* ---------- Pop-up de contas a vencer ---------- */
+.due-dlg { border-top: 5px solid var(--accent-2); }
+.due-dlg h2 { color: var(--primary); font-size: 1.15rem; }
+.due-dlg p { margin: 0 0 6px; }
+.due-dlg #dueList { max-height: 50vh; overflow-y: auto; }
+.due-dlg .remind-item { cursor: default; }
+.due-dlg .actions { justify-content: flex-end; }
+
 /* ---------- Telas largas ---------- */
 @media (min-width: 900px) {
   .wrap { padding: 0 24px; }
